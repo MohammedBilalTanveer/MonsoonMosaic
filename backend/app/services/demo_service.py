@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core import seed
 from app.core.database import utcnow
 from app.models.cluster import AnalysisRun, AppMeta, FindingReview
+from app.models.inspection import InspectionTask
 from app.models.network import DrainEdge, DrainNode
 from app.models.report import Report
 from app.services import analysis_service
@@ -68,7 +69,7 @@ def seed_if_empty(db: Session) -> bool:
 
 def reset_demo(db: Session) -> None:
     """Restore the bundled synthetic scenario (replaces this app's own report/network rows)."""
-    for model in (FindingReview, AnalysisRun, Report, DrainEdge, DrainNode, AppMeta):
+    for model in (InspectionTask, FindingReview, AnalysisRun, Report, DrainEdge, DrainNode, AppMeta):
         db.execute(delete(model))
     db.commit()
     _insert(db)

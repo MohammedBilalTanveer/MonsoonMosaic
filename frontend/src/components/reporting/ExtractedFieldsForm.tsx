@@ -68,7 +68,7 @@ export function ExtractedFieldsForm({ fields, onChange, extraction, extracting, 
         <legend className="field-label">What you can see</legend>
         <div className="flex flex-wrap gap-2">
           {ALL_SYMPTOMS.map((s) => (
-            <label key={s} className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-water-500 ${fields.symptoms.includes(s) ? "border-water-600 bg-water-50 text-water-700" : "border-surface-line bg-white text-ink-soft"}`}>
+            <label key={s} className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-water-500 ${fields.symptoms.includes(s) ? "border-water-600 bg-water-50 text-water-700" : "border-surface-line bg-surface-raised text-ink-soft"}`}>
               <input type="checkbox" className="h-3.5 w-3.5 accent-water-600" checked={fields.symptoms.includes(s)} onChange={() => toggle(s)} />
               {SYMPTOM_LABELS[s]}
             </label>

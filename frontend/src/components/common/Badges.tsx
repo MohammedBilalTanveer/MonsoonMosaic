@@ -32,7 +32,7 @@ export function StatusBadge({ status, finding = false }: { status: ReportStatus 
 
 export function SeverityBadge({ severity }: { severity: number }) {
   return (
-    <span className="badge border-surface-line bg-white text-ink">
+    <span className="badge border-surface-line bg-surface-raised text-ink">
       <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: severityColor(severity) }} />
       Severity {severity}
     </span>

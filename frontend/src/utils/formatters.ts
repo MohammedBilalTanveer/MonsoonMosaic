@@ -111,4 +111,18 @@ export const priorityTone = (label: PriorityLabel): string =>
         : "text-ink-soft bg-surface-alt border-surface-line";
 
 export const severityColor = (s: number): string =>
-  s >= 5 ? "#9a2121" : s === 4 ? "#d13b3b" : s === 3 ? "#d98300" : s === 2 ? "#0e8fc4" : "#64788c";
+  s >= 5 ? "#ff4d6d" : s === 4 ? "#f45b5b" : s === 3 ? "#f5a623" : s === 2 ? "#38bdf8" : "#8aa0b8";
+
+export const findingTitle = (f: { candidate_edge_id: string | null; candidate_node_id: string | null }): string =>
+  f.candidate_edge_id ? `Pipe ${f.candidate_edge_id}` : f.candidate_node_id ? `Node ${f.candidate_node_id}` : "No shared segment";
+
+export const TASK_STATUS_LABELS: Record<string, string> = {
+  open: "Open",
+  assigned: "Assigned",
+  in_progress: "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+/** Hours between two ISO timestamps, signed (b - a). */
+export const hoursBetween = (a: string, b: string): number => (new Date(b).getTime() - new Date(a).getTime()) / 3600000;

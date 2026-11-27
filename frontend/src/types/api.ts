@@ -116,6 +116,28 @@ export interface NetworkEdge {
   utilisation: number;
 }
 
+export interface CityBlock {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  depth: number;
+  height_m: number;
+}
+
+export interface Landmark {
+  name: string;
+  kind: string;
+  x: number;
+  y: number;
+}
+
+export interface WaterFeature {
+  name: string;
+  kind: "lake" | "canal";
+  points: [number, number][];
+}
+
 export interface Network {
   area_name: string;
   synthetic: boolean;
@@ -127,6 +149,9 @@ export interface Network {
   edges: NetworkEdge[];
   catchments: { id: string; name: string; node_ids: string[] }[];
   roads: { name: string; points: [number, number][] }[];
+  blocks: CityBlock[];
+  landmarks: Landmark[];
+  water: WaterFeature[];
 }
 
 export interface PriorityFactor {
@@ -253,7 +278,107 @@ export interface DashboardSummary {
   insight: string | null;
   latest_analysis_at: string | null;
   analysis_stale: boolean;
+  operations: {
+    reports_last_6h: number;
+    reports_last_24h: number;
+    located_reports: number;
+    unclustered_reports: number;
+    flagged_individual_reports: number;
+    high_evidence_findings: number;
+    awaiting_verification: number;
+    open_inspections: number;
+    completed_inspections: number;
+  };
+  activity: {
+    recent_clusters: ClusterActivity[];
+    awaiting_verification: ClusterActivity[];
+    latest_decisions: DecisionActivity[];
+  };
   data_label: string;
+}
+
+export interface ClusterActivity {
+  cluster_id: string;
+  signature: string;
+  candidate_edge_id: string | null;
+  candidate_node_id: string | null;
+  report_count: number;
+  area_label: string;
+  end_time: string;
+  evidence_score: number;
+  evidence_level: EvidenceLevel;
+  priority_label: PriorityLabel;
+  verification_status: FindingStatus;
+}
+
+export interface DecisionActivity {
+  kind: "review" | "inspection";
+  signature: string;
+  cluster_id: string | null;
+  task_id: string | null;
+  status: string;
+  note: string | null;
+  updated_at: string;
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  area: string;
+  summary: string;
+  report_ids: string[];
+  total_steps: number;
+  available: boolean;
+  synthetic: boolean;
+}
+
+export interface ScenarioFrame {
+  scenario: Scenario;
+  step: number;
+  total_steps: number;
+  analysed: boolean;
+  reports: Report[];
+  next_report_id: string | null;
+  matches: ReportMatch[];
+  analysis: AnalysisResult | null;
+  live_cluster_ids: Record<string, string>;
+  simulated_time: string | null;
+  persisted: boolean;
+  note: string;
+}
+
+export type TaskStatus = "open" | "assigned" | "in_progress" | "completed" | "cancelled";
+
+export interface InspectionTask {
+  id: string;
+  finding_signature: string;
+  cluster_id_at_creation: string;
+  current_cluster_id: string | null;
+  candidate_edge_id: string | null;
+  candidate_node_id: string | null;
+  location_label: string;
+  x: number;
+  y: number;
+  priority_score: number;
+  priority_label: PriorityLabel;
+  evidence_score: number;
+  evidence_level: EvidenceLevel;
+  evidence_summary: string;
+  supporting_report_ids: string[];
+  suggested_action: string;
+  status: TaskStatus;
+  team: string | null;
+  team_is_simulated: boolean;
+  notes: string | null;
+  review_status: FindingStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InspectionMeta {
+  statuses: TaskStatus[];
+  teams: string[];
+  note: string;
 }
 
 export interface Health {

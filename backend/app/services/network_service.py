@@ -12,16 +12,22 @@ import networkx as nx
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.seed import city_blocks
 from app.models.network import DrainEdge, DrainNode
 from app.schemas.network import (
+    BlockOut,
     CatchmentOut,
     EdgeDetail,
     EdgeOut,
+    LandmarkOut,
     NetworkOut,
     NodeDetail,
     NodeOut,
     RoadOut,
+    WaterFeatureOut,
 )
+
+_BLOCKS = city_blocks()  # deterministic synthetic surface context, computed once
 
 DATA_LABEL = "SIMULATED DEMO DATA"
 AREA_NAME = "Demo Ward - Synthetic Drainage Network"
@@ -185,7 +191,7 @@ def reports_by_node(db: Session, snap_threshold_m: float) -> dict[str, list[str]
 
 
 def get_network(db: Session, snap_threshold_m: float) -> NetworkOut:
-    from app.core.seed import CATCHMENT_NAMES, ROADS
+    from app.core.seed import CATCHMENT_NAMES, LANDMARKS, ROADS, WATER_FEATURES
 
     nodes, edges = load_network(db)
     mapping = reports_by_node(db, snap_threshold_m)
@@ -209,6 +215,11 @@ def get_network(db: Session, snap_threshold_m: float) -> NetworkOut:
             for cid, ids in sorted(catch.items())
         ],
         roads=[RoadOut(name=name, points=pts) for name, pts in ROADS],
+        blocks=[
+            BlockOut(id=i, x=x, y=y, width=w, depth=d, height_m=h) for i, x, y, w, d, h in _BLOCKS
+        ],
+        landmarks=[LandmarkOut(name=n, kind=k, x=x, y=y) for n, k, x, y in LANDMARKS],
+        water=[WaterFeatureOut(name=n, kind=k, points=p) for n, k, p in WATER_FEATURES],  # type: ignore[arg-type]
     )
 
 

@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import analysis, dashboard, demo, health, network, reports
+from app.api.routes import analysis, dashboard, demo, health, inspections, network, reports, scenarios
 from app.core.config import settings
 from app.core.database import SessionLocal, init_db
 from app.services import demo_service
@@ -43,7 +43,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (health, reports, dashboard, network, analysis, demo):
+for module in (health, reports, dashboard, network, analysis, scenarios, inspections, demo):
     app.include_router(module.router, prefix="/api")
 
 

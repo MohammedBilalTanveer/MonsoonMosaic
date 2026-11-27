@@ -6,7 +6,12 @@ import type {
   Finding,
   FindingStatus,
   Health,
+  InspectionMeta,
+  InspectionTask,
   Network,
+  Scenario,
+  ScenarioFrame,
+  TaskStatus,
   NodeDetail,
   Report,
   ReportCreate,
@@ -68,6 +73,21 @@ export const networkApi = {
 
 export const dashboardApi = {
   summary: (signal?: AbortSignal) => request<DashboardSummary>("/dashboard/summary", { signal }),
+};
+
+export const scenarioApi = {
+  list: (signal?: AbortSignal) => request<Scenario[]>("/scenarios", { signal }),
+  frame: (id: string, step: number, analyse: boolean, signal?: AbortSignal) =>
+    request<ScenarioFrame>(`/scenarios/${encodeURIComponent(id)}/frames/${step}`, { signal, query: { analyse: analyse ? "true" : undefined } }),
+};
+
+export const inspectionApi = {
+  list: (signal?: AbortSignal) => request<InspectionTask[]>("/inspections", { signal }),
+  meta: (signal?: AbortSignal) => request<InspectionMeta>("/inspections/meta", { signal }),
+  create: (clusterId: string, team?: string | null, notes?: string | null) =>
+    request<InspectionTask>("/inspections", { method: "POST", body: { cluster_id: clusterId, team: team || null, notes: notes || null } }),
+  update: (id: string, body: { status?: TaskStatus; team?: string | null; notes?: string | null }) =>
+    request<InspectionTask>(`/inspections/${encodeURIComponent(id)}`, { method: "PATCH", body }),
 };
 
 export const demoApi = {

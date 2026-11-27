@@ -31,7 +31,10 @@ export function LocationPicker({ network, label, onLabel, point, onPoint, sugges
       </div>
 
       {usable && !point && (
-        <button type="button" className="btn-secondary btn-sm" onClick={() => onPoint({ x: suggestion!.x as number, y: suggestion!.y as number })}>
+        <button type="button" className="btn-secondary btn-sm" onClick={() => {
+          onPoint({ x: suggestion!.x as number, y: suggestion!.y as number });
+          if (!label.trim()) onLabel(suggestion!.label);
+        }}>
           <Wand2 size={14} aria-hidden /> Use suggested demo point: {suggestion!.label}
         </button>
       )}

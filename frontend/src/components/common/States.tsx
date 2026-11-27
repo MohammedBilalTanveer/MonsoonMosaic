@@ -33,7 +33,7 @@ export function ErrorState({ error, onRetry }: { error: ApiError | Error; onRetr
 
 export function EmptyState({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-surface-line bg-white p-8 text-center text-sm text-ink-soft">
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-surface-line bg-surface-raised p-8 text-center text-sm text-ink-soft">
       <Inbox size={24} aria-hidden className="text-ink-mute" />
       <p className="font-semibold text-ink">{title}</p>
       {hint && <p className="max-w-md">{hint}</p>}

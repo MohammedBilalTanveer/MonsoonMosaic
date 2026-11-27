@@ -38,10 +38,20 @@ npm run dev                                   # http://localhost:5173
 ### Tests
 
 ```bash
-cd backend && pytest -q          # extraction, clustering, graph/bottleneck, priority, API
-cd frontend && npm test          # utilities (formatters, map maths, API error handling)
+cd backend && pytest -q          # 68 tests: extraction, clustering, graph/bottleneck, priority, API, replay, inspections
+cd frontend && npm test          # 19 tests: replay state machine, network paths, formatters, map maths, API errors
 cd frontend && npm run build     # type-check + production build
 ```
+
+## Demo in two minutes
+
+1. Open http://localhost:3000. The **Command Centre** shows the operational map, emerging patterns and activity.
+2. Press **Start Demo Scenario**. The **Monsoon Event Replay** brings in the stored Market Quarter reports one by one, runs Hidden Pattern Discovery on them, links them into a cluster, reveals candidate pipe **P-04**, then switches to the **3D underground view** (candidate, upstream catchment and downstream path shown separately) and ends with an inspection recommendation. Play / pause / resume / step / replay / scenario / speed controls; keyboard: Space, ← →, R.
+3. **Create inspection task** at the end of the replay (or from Pattern Discovery), assign a *simulated* crew and record field notes on the **Inspections** page.
+4. Record the verification decision on the finding in **Pattern Discovery**. Tasks never verify a finding automatically.
+5. Submit your own report on **Voice Report** (mic, Wispr Flow dictation or typing) and see it persisted.
+
+The replay is not an animation: each frame is `GET /api/scenarios/{id}/frames/{step}` computed by the backend from stored reports with the same analysis service, and nothing is written during a replay. A finding is only shown once the analysis stage has produced it.
 
 ## What it does
 
@@ -54,9 +64,11 @@ cd frontend && npm run build     # type-check + production build
    - score evidence 0-100 from six visible components (coverage 30, spatial 20, temporal 15, symptoms 15, network plausibility 10, data quality 10); a cluster with no shared network element is capped at *Low*;
    - rank inspection priority with a separate, visible rule (severity, count, recency, evidence, catchment served);
    - generate the explanation text deterministically from the output.
-4. **Dashboard**: KPIs, recent feed, charts, filters (time, category, severity, status, search), local SVG schematic map (pan/zoom/reset, no tile server), "what the system noticed".
-5. **Pattern discovery page**: every finding lists its report IDs, why they were linked, the candidate segment, score breakdown, priority factors and a verification control (Unreviewed / Needs inspection / Verified / Rejected / Resolved + note).
-6. **Drainage network**: React Three Fiber scene with directed pipes, animated flow particles (stalling at a suspected blockage), catchment highlighting, report markers, toggles, pause, camera focus/reset, plus a 2D schematic and tables with the same IDs. Selection details live outside the canvas. If WebGL is unavailable the 2D/tables are shown.
+4. **Command Centre** (dark operations UI): top command bar (simulation status, synthetic-data label, live API status, last analysis), operational summary computed by `/api/dashboard/summary`, a large operational map (streets, synthetic city blocks, landmarks, lake and canal, pipes with flow direction, reports, cluster areas, candidate-restriction marker, upstream catchment vs downstream path, inspection area, layer menu), an intelligence panel (patterns, evidence, priority, report counts, analysis time) and an activity panel (new reports, clusters, awaiting verification, review and inspection decisions).
+5. **Monsoon Event Replay** (see above): Market Quarter and School Road scenarios defined in `backend/app/services/scenario_service.py` as lists of stored synthetic report IDs.
+6. **Pattern Discovery**: an investigation trail Report → Cluster → Candidate → Network path → Inspection, then for each finding: supporting reports with location, matched node and time offset (open any report on the map or in 3D), a timestamp strip, a category/symptom similarity matrix, linked pairs, the candidate and evidence breakdown, each report node's route to the candidate (J-01 → P-01 → J-04 → P-04), upstream catchment vs downstream path, priority factors, task status and the verification control. Unclustered reports are listed with the reason.
+7. **3D underground network**: surface layer (city blocks, roads, lake, canal, landmarks) as a translucent cutaway over the directed pipe network; pipes coloured by role, inlet grates and manhole shafts to street level, flow particles that stall at an illustrative obstruction in the candidate pipe, illustrative ponding above affected inlets (labelled, not a prediction), toggles for surface / underground / reports / catchment / downstream / flow, pause, focus, reset and a finding selector. Selection is shared with every other view. WebGL failure falls back to the 2D map.
+8. **Inspection tasks**: candidate location (pipe midpoint), pipe, priority, supporting reports, evidence summary, suggested action, status, optional simulated crew, notes and timestamps. Creating a task moves an unreviewed finding to *Needs inspection*; nothing ever sets *Verified* except a person.
 
 ## Architecture
 
@@ -70,7 +82,7 @@ frontend/src  React + Vite + TypeScript + Tailwind; React Router; R3F + drei for
 
 Map, findings and 3D scene all consume the same `/api/network` and `/api/analysis` payloads, so node and pipe IDs are identical everywhere. Tunable prototype parameters are in `backend/app/core/config.py`; score weights in `bottleneck_service.py`; priority rule in `priority_service.py`.
 
-Key endpoints: `GET /api/health`, `GET /api/dashboard/summary`, `GET|POST /api/reports`, `PATCH /api/reports/{id}`, `POST /api/reports/extract`, `POST /api/analysis/run`, `GET /api/analysis/latest`, `GET /api/clusters[/{id}]`, `PATCH /api/clusters/{id}/review`, `GET /api/network[/nodes/{id}|/edges/{id}]`, `POST /api/demo/reset` (prototype-only utility).
+Key endpoints: `GET /api/health`, `GET /api/dashboard/summary`, `GET|POST /api/reports`, `PATCH /api/reports/{id}`, `POST /api/reports/extract`, `POST /api/analysis/run`, `GET /api/analysis/latest`, `GET /api/clusters[/{id}]`, `PATCH /api/clusters/{id}/review`, `GET /api/network[/nodes/{id}|/edges/{id}]` (also returns synthetic `blocks`, `landmarks` and `water`), `GET /api/scenarios`, `GET /api/scenarios/{id}/frames/{step}?analyse=true` (read-only replay frames), `GET|POST /api/inspections`, `GET|PATCH /api/inspections/{id}`, `GET /api/inspections/meta`, `POST /api/demo/reset` (prototype-only utility).
 
 ## Honest limits
 
@@ -80,4 +92,6 @@ Key endpoints: `GET /api/health`, `GET /api/dashboard/summary`, `GET|POST /api/r
 - Clustering thresholds and score weights are prototype parameters, not validated against real data.
 - The 3D scene illustrates a synthetic graph; it is not hydraulic modelling.
 - Review decisions are keyed to a finding signature (candidate + earliest report); a major change in a cluster's membership can start a fresh, unreviewed finding.
-- No authentication, rate limiting or moderation (out of scope for the prototype).
+- No authentication, rate limiting or moderation (out of scope for the prototype). The "Demo operator" in the command bar is a label, not a login.
+- Inspection crews are simulated labels. The 3D obstruction and ponding are illustrative visuals, not observations.
+- Frontend tests cover logic (replay state machine, network paths), not rendered components; there are no browser end-to-end tests.

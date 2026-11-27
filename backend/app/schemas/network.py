@@ -45,6 +45,30 @@ class RoadOut(BaseModel):
     points: list[tuple[float, float]]
 
 
+class BlockOut(BaseModel):
+    """Synthetic city block (surface context only)."""
+
+    id: str
+    x: float
+    y: float
+    width: float
+    depth: float
+    height_m: float
+
+
+class LandmarkOut(BaseModel):
+    name: str
+    kind: str
+    x: float
+    y: float
+
+
+class WaterFeatureOut(BaseModel):
+    name: str
+    kind: Literal["lake", "canal"]
+    points: list[tuple[float, float]]
+
+
 class NetworkOut(BaseModel):
     area_name: str
     synthetic: bool
@@ -56,6 +80,10 @@ class NetworkOut(BaseModel):
     edges: list[EdgeOut]
     catchments: list[CatchmentOut]
     roads: list[RoadOut]
+    # Surface context shared by the 2D map and the 3D scene (same coordinate frame, synthetic).
+    blocks: list[BlockOut] = []
+    landmarks: list[LandmarkOut] = []
+    water: list[WaterFeatureOut] = []
 
 
 class NodeDetail(BaseModel):

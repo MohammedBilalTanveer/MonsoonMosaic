@@ -32,6 +32,50 @@ class DayCount(BaseModel):
     count: int
 
 
+class Operations(BaseModel):
+    """Operational metrics, all computed from the database and the latest stored analysis."""
+
+    reports_last_6h: int
+    reports_last_24h: int
+    located_reports: int
+    unclustered_reports: int
+    flagged_individual_reports: int
+    high_evidence_findings: int
+    awaiting_verification: int
+    open_inspections: int
+    completed_inspections: int
+
+
+class ClusterActivity(BaseModel):
+    cluster_id: str
+    signature: str
+    candidate_edge_id: str | None
+    candidate_node_id: str | None
+    report_count: int
+    area_label: str
+    end_time: datetime
+    evidence_score: int
+    evidence_level: str
+    priority_label: str
+    verification_status: str
+
+
+class DecisionActivity(BaseModel):
+    kind: str  # "review" | "inspection"
+    signature: str
+    cluster_id: str | None
+    task_id: str | None = None
+    status: str
+    note: str | None
+    updated_at: datetime
+
+
+class Activity(BaseModel):
+    recent_clusters: list[ClusterActivity]
+    awaiting_verification: list[ClusterActivity]
+    latest_decisions: list[DecisionActivity]
+
+
 class DashboardSummary(BaseModel):
     kpis: Kpis
     category_counts: dict[str, int]
@@ -43,6 +87,8 @@ class DashboardSummary(BaseModel):
     insight: str | None
     latest_analysis_at: datetime | None
     analysis_stale: bool
+    operations: Operations
+    activity: Activity
     data_label: str = "SIMULATED DEMO DATA"
 
 

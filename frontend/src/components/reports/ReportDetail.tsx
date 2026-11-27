@@ -76,7 +76,7 @@ export function ReportDetail({ report, onClose }: { report: Report; onClose: () 
         <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2">
           <dt className="text-ink-mute">Submitted</dt><dd>{formatDateTime(report.created_at)}</dd>
           <dt className="text-ink-mute">Symptoms</dt>
-          <dd className="flex flex-wrap gap-1">{report.symptoms.length ? report.symptoms.map((s) => <span key={s} className="badge border-surface-line bg-white">{label(SYMPTOM_LABELS, s)}</span>) : "None recognised"}</dd>
+          <dd className="flex flex-wrap gap-1">{report.symptoms.length ? report.symptoms.map((s) => <span key={s} className="badge border-surface-line bg-surface-raised">{label(SYMPTOM_LABELS, s)}</span>) : "None recognised"}</dd>
           <dt className="text-ink-mute">Location</dt>
           <dd>{report.location_label || "No label"}{report.has_location ? ` (map ${Math.round(report.x!)}, ${Math.round(report.y!)})` : " · no map point"}</dd>
           <dt className="text-ink-mute">Location source</dt><dd>{SOURCE_LABEL[report.location_source]} · confidence {pct(report.location_confidence)}</dd>

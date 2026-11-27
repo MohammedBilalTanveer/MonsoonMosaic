@@ -1,13 +1,17 @@
-import { Component, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { LoadingState } from "../components/common/States";
 import { AppShell } from "../components/layout/AppShell";
 import AboutPage from "../pages/AboutPage";
+import InspectionsPage from "../pages/InspectionsPage";
 import NetworkPage from "../pages/NetworkPage";
 import OverviewPage from "../pages/OverviewPage";
 import PatternsPage from "../pages/PatternsPage";
 import ReportPage from "../pages/ReportPage";
 import ReportsPage from "../pages/ReportsPage";
 import { AppProvider } from "./AppContext";
+
+const ReplayPage = lazy(() => import("../pages/ReplayPage"));
 
 class RootBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -30,7 +34,7 @@ function NotFound() {
   return (
     <div className="card-pad space-y-2">
       <h1>Page not found</h1>
-      <Link className="btn-primary" to="/">Back to overview</Link>
+      <Link className="btn-primary" to="/">Back to the Command Centre</Link>
     </div>
   );
 }
@@ -44,10 +48,12 @@ export default function App() {
             <Route element={<AppShell />}>
               <Route index element={<OverviewPage />} />
               <Route path="dashboard" element={<Navigate to="/" replace />} />
+              <Route path="replay" element={<Suspense fallback={<LoadingState rows={8} />}><ReplayPage /></Suspense>} />
               <Route path="report" element={<ReportPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="patterns" element={<PatternsPage />} />
               <Route path="network" element={<NetworkPage />} />
+              <Route path="inspections" element={<InspectionsPage />} />
               <Route path="about" element={<AboutPage />} />
               <Route path="*" element={<NotFound />} />
             </Route>

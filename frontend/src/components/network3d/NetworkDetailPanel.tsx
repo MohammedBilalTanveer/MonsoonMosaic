@@ -11,10 +11,11 @@ interface Props {
   edgeId?: string;
   finding?: Finding;
   onOpenReport: (id: string) => void;
+  onOpenFinding?: () => void;
 }
 
 /** Selected node/edge details live outside the canvas so 3D interaction is never the only route. */
-export function NetworkDetailPanel({ network, nodeId, edgeId, finding, onOpenReport }: Props) {
+export function NetworkDetailPanel({ network, nodeId, edgeId, finding, onOpenReport, onOpenFinding }: Props) {
   const edgeQ = useQuery((s) => (edgeId ? networkApi.edge(edgeId, s) : Promise.resolve(null)), [edgeId]);
   const nodeQ = useQuery((s) => (nodeId ? networkApi.node(nodeId, s) : Promise.resolve(null)), [nodeId]);
 
@@ -68,8 +69,17 @@ export function NetworkDetailPanel({ network, nodeId, edgeId, finding, onOpenRep
       {finding && (
         <section aria-label="Selected finding" className="space-y-2 border-t border-surface-line pt-3">
           <h3>Finding {finding.cluster_id}</h3>
+          <dl className="grid grid-cols-[8.5rem_1fr] gap-x-3 gap-y-1 text-xs">
+            <dt className="text-ink-mute">Candidate</dt><dd className="font-semibold text-alert-700">{finding.candidate_edge_id ?? finding.candidate_node_id ?? "none"}</dd>
+            <dt className="text-ink-mute">Upstream catchment</dt><dd className="text-attn-700">{finding.upstream_catchment_node_ids.join(", ") || "-"}</dd>
+            <dt className="text-ink-mute">Downstream path</dt><dd className="text-path-700">{finding.downstream_node_ids.join(", ") || "-"}</dd>
+          </dl>
           <p className="text-xs leading-relaxed text-ink-soft">{finding.explanation}</p>
-          <Link className="btn-secondary btn-sm" to="/patterns">Open full evidence</Link>
+          {onOpenFinding ? (
+            <button type="button" className="btn-secondary btn-sm" onClick={onOpenFinding}>Open full evidence</button>
+          ) : (
+            <Link className="btn-secondary btn-sm" to="/patterns">Open full evidence</Link>
+          )}
         </section>
       )}
       <FieldVerificationNote />

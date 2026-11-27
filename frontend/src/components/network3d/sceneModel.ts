@@ -1,52 +1,66 @@
 import * as THREE from "three";
 import type { Finding, Network, NetworkEdge, NetworkNode } from "../../types/api";
 import { toWorld } from "../../utils/mapCoordinates";
+import { PALETTE, findingPaths } from "../../utils/networkPaths";
 
 export const COLORS = {
-  normal: "#38bdf8",
-  constrained: "#f59e0b",
-  blocked: "#ef4444",
-  affected: "#fde047",
-  selected: "#ffffff",
-  ground: "#8fb0c4",
+  normal: PALETTE.pipe,
+  constrained: PALETTE.constrained,
+  candidate: PALETTE.candidate,
+  upstream: PALETTE.upstream,
+  downstream: PALETTE.downstream,
+  selected: PALETTE.selected,
+  ground: "#122035",
+  block: "#2a3d5a",
+  road: "#33465f",
+  water: "#0d3a58",
+  particle: "#d7f3ff",
 };
 
-export type PipeState = "normal" | "constrained" | "blocked" | "affected";
+/** Surface blocks are exaggerated vertically so the city reads at network scale. */
+export const BLOCK_HEIGHT_SCALE = 0.022;
+
+export type PipeClass = "normal" | "constrained" | "candidate" | "upstream" | "downstream";
 
 export interface SceneEdge {
   edge: NetworkEdge;
   a: THREE.Vector3;
   b: THREE.Vector3;
   length: number;
-  state: PipeState;
+  cls: PipeClass;
   isCandidate: boolean;
 }
 
 export interface SceneNode {
   node: NetworkNode;
   pos: THREE.Vector3;
-  affected: boolean;
+  cls: "normal" | "upstream" | "downstream";
+  supporting: boolean;
 }
 
 export interface SceneModel {
   nodes: SceneNode[];
   edges: SceneEdge[];
-  center: THREE.Vector3;
   extent: { w: number; d: number };
   worldOf: (x: number, y: number, z: number) => THREE.Vector3;
 }
 
-/** One model drives the 3D scene: same network IDs and the same analysis finding as the 2D views. */
-export function buildSceneModel(network: Network, finding?: Finding): SceneModel {
+/**
+ * One model drives the 3D scene from the SAME network payload and analysis finding as the 2D
+ * map: identical node/pipe IDs and the same upstream/downstream split (see utils/networkPaths).
+ */
+export function buildSceneModel(network: Network, finding?: Finding | null, opts: { upstream?: boolean; downstream?: boolean } = {}): SceneModel {
   const worldOf = (x: number, y: number, z: number) => new THREE.Vector3(...toWorld(x, y, z, network.bounds));
   const byId = new Map(network.nodes.map((n) => [n.id, n]));
-  const affectedNodes = new Set(finding?.upstream_catchment_node_ids ?? []);
-  const candidateEdge = finding?.candidate_edge_id ?? null;
+  const paths = findingPaths(network, finding);
+  const showUp = opts.upstream ?? true;
+  const showDown = opts.downstream ?? true;
 
   const nodes: SceneNode[] = network.nodes.map((node) => ({
     node,
     pos: worldOf(node.x, node.y, node.z),
-    affected: affectedNodes.has(node.id),
+    cls: showUp && paths.upstreamNodes.has(node.id) ? "upstream" : showDown && paths.downstreamNodes.has(node.id) ? "downstream" : "normal",
+    supporting: paths.supportingNodes.has(node.id),
   }));
 
   const edges: SceneEdge[] = network.edges.flatMap((edge) => {
@@ -55,23 +69,22 @@ export function buildSceneModel(network: Network, finding?: Finding): SceneModel
     if (!from || !to) return [];
     const a = worldOf(from.x, from.y, from.z);
     const b = worldOf(to.x, to.y, to.z);
-    const isCandidate = candidateEdge === edge.id;
-    const inCatchment = affectedNodes.has(edge.from_node_id) && affectedNodes.has(edge.to_node_id);
-    const state: PipeState =
-      isCandidate || edge.condition === "suspected_blocked"
-        ? "blocked"
-        : inCatchment
-          ? "affected"
+    const isCandidate = paths.candidateEdgeId === edge.id;
+    const cls: PipeClass = isCandidate
+      ? "candidate"
+      : showUp && paths.upstreamEdges.has(edge.id)
+        ? "upstream"
+        : showDown && paths.downstreamEdges.has(edge.id)
+          ? "downstream"
           : edge.condition === "constrained"
             ? "constrained"
             : "normal";
-    return [{ edge, a, b, length: a.distanceTo(b), state, isCandidate }];
+    return [{ edge, a, b, length: a.distanceTo(b), cls, isCandidate }];
   });
 
   return {
     nodes,
     edges,
-    center: new THREE.Vector3(0, 0, 0),
     extent: {
       w: (network.bounds.max_x - network.bounds.min_x) * 0.01,
       d: (network.bounds.max_y - network.bounds.min_y) * 0.01,

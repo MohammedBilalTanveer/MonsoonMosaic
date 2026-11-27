@@ -102,6 +102,87 @@ ROADS: list[tuple[str, list[tuple[float, float]]]] = [
 ]
 
 
+# Named SYNTHETIC landmarks shown on the 2D map and the 3D surface layer (same coordinate frame).
+LANDMARKS: list[tuple[str, str, float, float]] = [
+    ("Market Gate", "market", 165, 860),
+    ("Vegetable Stalls", "market", 205, 765),
+    ("Bus Stop", "transit", 350, 910),
+    ("Temple", "temple", 205, 630),
+    ("Playground", "park", 1115, 735),
+    ("Government School", "school", 1285, 755),
+    ("School Gate", "school", 1340, 610),
+    ("Footbridge", "bridge", 935, 385),
+    ("Pump House", "utility", 930, 165),
+    ("Old Railway Crossing", "transit", 1400, 300),
+]
+
+# Synthetic water bodies: a lake south of Lake Road and the canal that receives the outfall.
+LAKE_CENTER, LAKE_RADII = (565.0, 245.0), (95.0, 62.0)
+CANAL: list[tuple[float, float]] = [(760, 10), (900, 30), (1000, 45), (1150, 60), (1320, 70), (1460, 72)]
+
+
+def _lake_outline(points: int = 18) -> list[tuple[float, float]]:
+    import math
+
+    cx, cy = LAKE_CENTER
+    rx, ry = LAKE_RADII
+    return [
+        (round(cx + rx * math.cos(2 * math.pi * i / points), 1),
+         round(cy + ry * math.sin(2 * math.pi * i / points), 1))
+        for i in range(points)
+    ]
+
+
+WATER_FEATURES: list[tuple[str, str, list[tuple[float, float]]]] = [
+    ("Demo Lake", "lake", _lake_outline()),
+    ("Canal", "canal", CANAL),
+]
+
+
+def _segment_distance(px: float, py: float, a: tuple[float, float], b: tuple[float, float]) -> float:
+    import math
+
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    if dx == 0 and dy == 0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def city_blocks() -> list[tuple[str, float, float, float, float, float]]:
+    """Deterministic SYNTHETIC city blocks placed in the gaps between roads, nodes and water.
+
+    Returns ``(id, x, y, width, depth, height_m)`` tuples. Purely illustrative surface context.
+    """
+    import math
+
+    lines = [pts for _n, pts in ROADS] + [CANAL]
+    blocks: list[tuple[str, float, float, float, float, float]] = []
+    step = 78.0
+    gy = 90.0
+    while gy <= 960:
+        gx = 60.0
+        while gx <= 1440:
+            near_node = min(math.hypot(n.x - gx, n.y - gy) for n in NODES)
+            road_gap = min(
+                _segment_distance(gx, gy, a, b) for pts in lines for a, b in zip(pts, pts[1:])
+            )
+            lake = ((gx - LAKE_CENTER[0]) / (LAKE_RADII[0] + 45)) ** 2 + (
+                (gy - LAKE_CENTER[1]) / (LAKE_RADII[1] + 45)
+            ) ** 2
+            landmark_gap = min(math.hypot(lx - gx, ly - gy) for _n, _k, lx, ly in LANDMARKS)
+            if near_node > 62 and road_gap > 46 and near_node < 300 and lake > 1 and landmark_gap > 40:
+                seed = int(gx * 7 + gy * 13) % 97
+                width = 46 + seed % 14
+                depth = 44 + (seed // 7) % 14
+                height = 6 + (seed % 6) * 3.5
+                blocks.append((f"B-{len(blocks) + 1:02d}", gx, gy, width, depth, height))
+            gx += step
+        gy += step
+    return blocks
+
+
 @dataclass(frozen=True)
 class SeedReport:
     id: str
