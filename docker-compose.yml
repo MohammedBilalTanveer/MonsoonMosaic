@@ -1,0 +1,31 @@
+# Start everything with:  docker compose up --build
+# No .env file and no API keys are required. Values below are safe defaults; the optional
+# ${VAR:-default} overrides are documented in .env.example.
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"          # API and /docs
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/monsoonmosaic.db}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    volumes:
+      - ./data:/app/data     # persistent SQLite database
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"          # the app
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

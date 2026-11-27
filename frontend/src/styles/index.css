@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-surface-alt font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-water-500 ring-offset-2 ring-offset-white;
+  }
+  main:focus {
+    outline: none;
+  }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-lg font-semibold; }
+  h3 { @apply text-sm font-semibold; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-surface-line bg-surface shadow-sm;
+  }
+  .card-pad {
+    @apply card p-4;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn border-water-600 bg-water-600 text-white hover:bg-water-700;
+  }
+  .btn-secondary {
+    @apply btn border-surface-line bg-white text-ink hover:bg-surface-alt;
+  }
+  .btn-danger {
+    @apply btn border-alert-500 bg-white text-alert-700 hover:bg-alert-50;
+  }
+  .btn-sm {
+    @apply px-2 py-1 text-xs;
+  }
+  .field {
+    @apply w-full rounded-lg border border-surface-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-mute;
+  }
+  .field-label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-ink-soft;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium;
+  }
+  .kicker {
+    @apply text-xs font-semibold uppercase tracking-wide text-ink-mute;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e8eef3 25%, #f3f6f9 37%, #e8eef3 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+
+.drawer-enter {
+  animation: slide-in 0.18s ease-out;
+}
+@keyframes slide-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.flow-dash {
+  stroke-dasharray: 6 6;
+  animation: dash 1.2s linear infinite;
+}
+@keyframes dash {
+  to { stroke-dashoffset: -12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash { animation: none; }
+}

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.vite/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.log
+.env
+.env.*
+!.env.example
+# local SQLite databases (the ./data directory itself is kept via .gitkeep)
+data/*
+!data/.gitkeep
+*.db
+*.sqlite3
+.DS_Store
